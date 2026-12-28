@@ -1,0 +1,220 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Producto from '../components/Producto.astro';
+import Agregar from '../components/Agregar.astro';
+import { foto } from '../data/fotos';
+import { negocio as n, paquetes, platillos, preguntas } from '../data/negocio';
+
+const [promo, ...otros] = paquetes;
+const claves = ['¿Cuánto cuesta el pollo', '¿Súper Pollo tiene servicio', '¿Dónde está', '¿Qué horario'];
+const [precio, casa, lugar, hora] = claves.map((c) => preguntas.find((q) => q.p.startsWith(c))!);
+const alts: Record<string, string> = {
+  'pollo-rostizado': 'Pollo rostizado entero en un plato',
+  'pollo-parrilla': 'Pollo abierto con marcas de parrilla',
+  costillas: 'Costillas a la leña con arroz, salsa y nopal asado',
+  alitas: 'Alitas rostizadas con salsa roja',
+};
+---
+<Base
+  titulo="Rosticería Súper Pollo en Jalapilla, Veracruz | Pollo rostizado"
+  descripcion="Pollo rostizado, costillas a la leña y paquetes desde $200 en Jalapilla, Rafael Delgado, Veracruz. Abierto diario de 8 a. m. a 10 p. m. Tel. 272 210 4747."
+>
+  <section class="rojo toldo"><div class="contenido hero">
+    <h1><span class="grande">Pollo rostizado</span> <span class="lugar">en Jalapilla</span></h1>
+    <Image class="plato-h" src={foto('portada')!} alt="Pollo rostizado entero con papas doradas, salsa roja y tortillas" widths={[420, 720, 1000, 1308]} sizes="(max-width: 64rem) 100vw, 46rem" loading="eager" fetchpriority="high" />
+    <p class="entrada">Recién salido del asador, para comer aquí, llevar o recibir en tu casa.</p>
+    <div class="acciones">
+      <p class="desde">Paquetes con pollo grande desde <strong class="precio">$200</strong></p>
+      <div class="botones">
+        <a class="boton" href="/pedir/">Armar pedido</a>
+        <a class="boton boton--claro" href="/menu/">Ver el menú</a>
+      </div>
+      <p class="datos">Todos los días, 8:00&nbsp;a.&nbsp;m. a 10:00&nbsp;p.&nbsp;m.<br /><a href="/ubicacion/">San José 79, Jalapilla</a></p>
+    </div>
+  </div></section>
+
+  <section class="crema">
+    <div class="contenido"><article class="promo">
+      <Image src={foto('super-promocion')!} alt="Pollo rostizado, refresco de cola y tortillas" width={300} height={300} densities={[1, 2]} fit="cover" />
+      <div>
+        <h2>{promo.nombre}</h2>
+        <p>Un pollo grande, un refresco de 1.5 litros y un kilo de tortillas.</p>
+      </div>
+      <div class="compra"><span class="precio">${promo.precio}</span><Agregar id={promo.id} nombre={promo.nombre} /></div>
+    </article></div>
+    <div class="contenido seccion carta">
+    <div>
+      <h2>Paquetes</h2>
+      <p class="gris">Todos llevan un pollo grande. <a href="/paquetes/">Compáralos</a></p>
+      <ul>{otros.map((p) => <Producto p={p} />)}</ul>
+    </div>
+    <div>
+      <h2>Del asador</h2>
+      <p class="gris">Se piden sueltos, sin paquete. <a href="/costillas-a-la-lena/">Conoce las costillas</a></p>
+      <ul>{platillos.map((p) => <Producto p={p} alt={alts[p.id]} />)}</ul>
+    </div>
+    </div>
+  </section>
+
+  <section class="resenas toldo">
+    <div class="contenido">
+      <h2>Lo que dicen en Google</h2>
+      <div class="riel">
+        <a class="comanda comanda--nota" href={n.maps} rel="noopener">
+          <span class="cifra">{n.calificacion.valor}</span>
+          <span class="estrellas" style={`--v:${(Number(n.calificacion.valor) / 5) * 100}%`} aria-hidden="true">★★★★★</span>
+          <span>de 5, con {n.calificacion.total} reseñas</span>
+          <span class="gris">Consultado en {n.calificacion.fecha}</span>
+          <span class="leer">Leerlas en Google</span>
+        </a>
+        <blockquote class="comanda"><p>“Está muy sabroso el pollo, como para chuparse los dedos.”</p><footer class="gris">Estrella Sanchez Cuicahua</footer></blockquote>
+        <blockquote class="comanda"><p>“Venden tortillas de mano, eso me gustó.”</p><footer class="gris">Lolluiswero, Local Guide</footer></blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section class="contenido dudas">
+    <div class="dudas__cabeza">
+      <h2>Antes de venir</h2>
+      <a href="/preguntas-frecuentes/">Ver todas las preguntas</a>
+    </div>
+    <div class="mosaico">
+      <article class="dato dato--precio rojo">
+        <div><h3>{precio.p}</h3><p class="grande-d">$170</p><p>{precio.r}</p></div>
+        <Image src={foto('pollo-parrilla')!} alt="" width={420} height={420} densities={[1, 2]} fit="cover" />
+      </article>
+      <article class="dato dato--hora">
+        <h3>{hora.p}</h3><p class="grande-d">8<small>am</small> a 10<small>pm</small></p><p>{hora.r}</p>
+        <div class="dia" aria-hidden="true"><span class="dia__abre"></span><span class="dia__ahora" hidden></span></div>
+        <p class="ahora" hidden></p>
+      </article>
+      <article class="dato dato--casa">
+        <h3>{casa.p}</h3><p class="grande-d">Sí, llevamos</p><p>{casa.r}</p><a class="boton" href="/pedir/">Pedir a domicilio</a>
+      </article>
+      <article class="dato dato--lugar">
+        <h3>{lugar.p}</h3><p class="grande-d">San José 79</p><p>{lugar.r}</p><a class="boton" href={n.maps} rel="noopener">Cómo llegar</a>
+      </article>
+    </div>
+  </section>
+</Base>
+<script>
+  // Marca la hora de Veracruz en la barra del día y dice si está abierto
+  const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Mexico_City', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()).split(':').map(Number);
+  const hora = h + m / 60;
+  const punto = document.querySelector<HTMLElement>('.dia__ahora');
+  const texto = document.querySelector<HTMLElement>('.ahora');
+  if (punto && texto) {
+    punto.style.left = `${(hora / 24) * 100}%`;
+    texto.textContent = hora >= 8 && hora < 22 ? 'Abierto en este momento' : 'Cerrado en este momento, abrimos a las 8 am';
+    punto.hidden = texto.hidden = false;
+  }
+</script>
+
+<style>
+  /* Título a todo lo ancho; el plato se encima sobre las letras */
+  .hero { display: grid; grid-template-columns: 1fr minmax(0, 46rem) 1fr; grid-template-rows: auto 1fr auto; column-gap: clamp(1rem, 2vw, 2rem); padding-block: clamp(1.8rem, 3vw, 3rem) clamp(6.5rem, 9vw, 8.5rem); }
+  .hero h1 { display: contents; }
+  .grande { grid-area: 1 / 1 / 2 / -1; text-align: center; white-space: nowrap; font: 800 min(12.8vw, 11.6rem)/0.95 var(--titulo); letter-spacing: -0.025em; }
+  .lugar { grid-area: 2 / 1; align-self: end; font: 800 clamp(2.2rem, 3.4vw, 3.1rem)/1 var(--titulo); color: var(--amarillo); }
+  .plato-h { grid-area: 2 / 2 / 4 / 3; position: relative; z-index: 1; width: 100%; height: auto; margin-top: -3.2rem; filter: drop-shadow(0 1.4rem 1rem rgb(70 5 0 / 0.45)); }
+  .hero .entrada { grid-area: 3 / 1; margin: 0.8rem 0 2.2rem; }
+  .acciones { grid-area: 2 / 3 / 4 / 4; align-self: end; margin-bottom: 1.2rem; }
+  .desde { font-weight: 600; line-height: 1.3; }
+  .desde .precio { display: block; font-size: 4.2rem; line-height: 1; color: var(--amarillo); }
+  .acciones .botones { flex-direction: column; align-items: stretch; margin: 1rem 0 1.2rem; max-width: 13rem; }
+  .datos { font-size: 0.95rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .plato-h { animation: servir 700ms var(--sale) both; }
+    @keyframes servir { from { transform: translateY(2.5rem) scale(0.96); } }
+  }
+
+  .promo { position: relative; z-index: 2; margin-top: clamp(-6.5rem, -7vw, -4rem); display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: clamp(1.25rem, 3.5vw, 3rem); padding: 0.75rem clamp(1.25rem, 4vw, 3.5rem) 0.75rem 0.75rem; background: var(--amarillo); border-radius: var(--r-foto); }
+  .promo img { width: clamp(7.5rem, 20vw, 17rem); aspect-ratio: 1; object-fit: cover; }
+  .promo p { margin-top: 0.5rem; font-size: 1.125rem; max-width: 36ch; }
+  .compra { display: flex; flex-direction: column; align-items: center; gap: 0.7rem; }
+  .compra .precio { font-size: clamp(3.4rem, 7vw, 5.6rem); line-height: 0.9; }
+  .promo :global(.menos) { background: #fff; }
+
+  .carta { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem clamp(2.5rem, 6vw, 6rem); }
+  .carta h2 + p { margin: 0.6rem 0 1.6rem; }
+
+  /* Reseñas: comandas colgadas del riel de la cocina */
+  .resenas { --feston: var(--amarillo); padding-block: clamp(5rem, 8vw, 7rem) clamp(4.5rem, 7vw, 6.5rem); background: var(--amarillo) url('../assets/fondos/patron-tinta.svg') center top / 18rem; }
+  .resenas::before { content: ''; position: absolute; inset: -1px 0 auto; height: 1.25rem; background: radial-gradient(ellipse 50% 90% at 50% 0, var(--crema) 97%, transparent) center top / 2.5rem 1.25rem repeat-x; clip-path: inset(0 0 1.5px); }
+  .riel { position: relative; display: grid; grid-template-columns: 0.85fr 1.15fr 1fr; align-items: start; gap: clamp(1rem, 2.5vw, 2.2rem); margin-top: 2.4rem; padding: 0 clamp(0.5rem, 2vw, 2rem); }
+  .riel::before { content: ''; position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: 1.5rem; border-radius: 0.5rem; background: var(--horno); }
+  .comanda { --giro: -1.6deg; margin: 0.8rem 0 0; padding: 2.8rem clamp(1.2rem, 2.2vw, 2rem) 2.6rem; background: #fff; color: inherit; text-decoration: none; transform: rotate(var(--giro)); transform-origin: 50% 0; clip-path: polygon(var(--borde)); transition: transform 500ms var(--sale); filter: none;
+    --borde: 0 0, 100% 0, 100% calc(100% - 0.8rem), 95% 100%, 90% calc(100% - 0.8rem), 85% 100%, 80% calc(100% - 0.8rem), 75% 100%, 70% calc(100% - 0.8rem), 65% 100%, 60% calc(100% - 0.8rem), 55% 100%, 50% calc(100% - 0.8rem), 45% 100%, 40% calc(100% - 0.8rem), 35% 100%, 30% calc(100% - 0.8rem), 25% 100%, 20% calc(100% - 0.8rem), 15% 100%, 10% calc(100% - 0.8rem), 5% 100%, 0 calc(100% - 0.8rem); }
+  .comanda:nth-child(2) { --giro: 1.1deg; }
+  .comanda:nth-child(3) { --giro: -0.8deg; }
+  .comanda p { font: 800 clamp(1.6rem, 2.5vw, 2.3rem)/1.12 var(--titulo); text-wrap: balance; }
+  .comanda footer { margin-top: 1.4rem; padding-top: 1rem; border-top: 2px dashed var(--linea); }
+  .comanda--nota { display: flex; flex-direction: column; }
+  .cifra { font: 800 clamp(5rem, 8.5vw, 7.5rem)/0.85 var(--titulo); color: var(--rojo); }
+  .estrellas { align-self: flex-start; margin: 0.7rem 0 0.3rem; font-size: 1.9rem; line-height: 1; letter-spacing: 0.06em; color: transparent; background: linear-gradient(90deg, var(--rojo) var(--v), var(--linea) var(--v)); background-clip: text; }
+  .leer { margin-top: 1rem; font-weight: 700; text-decoration: underline; text-underline-offset: 0.25em; }
+
+  /* Preguntas rápidas: la respuesta en grande */
+  .dudas { padding-block: var(--aire) calc(var(--aire) + 1rem); }
+  .dudas__cabeza { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.6rem 2rem; margin-bottom: 2rem; }
+  .dudas__cabeza a { font-weight: 600; }
+  .mosaico { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(0.9rem, 1.6vw, 1.4rem); }
+  .dato { grid-column: span 5; display: flex; flex-direction: column; align-items: flex-start; padding: clamp(1.5rem, 3vw, 2.4rem); border-radius: var(--r-foto); overflow: hidden; }
+  .dato--hora { background: var(--crema); }
+  .grande-d small { font-size: 0.42em; margin-left: 0.08em; }
+  .dia { position: relative; width: 100%; height: 0.9rem; margin-top: auto; border-radius: 9rem; background: #ead9b4; }
+  .dia__abre { position: absolute; inset: 0 8.333% 0 33.333%; border-radius: inherit; background: var(--rojo); }
+  .dia__ahora { position: absolute; top: 50%; width: 1.7rem; height: 1.7rem; margin: -0.85rem; border-radius: 50%; background: var(--amarillo); border: 4px solid var(--tinta); }
+  .dato p + .dia { margin-top: auto; }
+  .dato .ahora { margin-top: 0.9rem; font-weight: 700; }
+  .dato h3 { font-size: 1.125rem; font-weight: 600; }
+  .dato p { max-width: 46ch; }
+  .dato .grande-d { font: 800 clamp(2.8rem, 5.4vw, 4.8rem)/0.95 var(--titulo); letter-spacing: -0.015em; margin: 0.7rem 0 0.9rem; }
+  .dato .boton { margin-top: auto; translate: 0 0.2rem; }
+  .dato p + .boton { margin-top: 1.4rem; }
+  .dato--precio, .dato--lugar { grid-column: span 7; }
+  .dato--precio { position: relative; flex-direction: row; align-items: center; gap: 1.5rem; }
+  .dato--precio > div { flex: 1.3; }
+  .dato--precio .grande-d { color: var(--amarillo); font-size: clamp(4.2rem, 8.5vw, 7.5rem); }
+  .dato--precio img { flex: 1; min-width: 0; width: 45%; height: auto; border-radius: 50%; margin-right: clamp(-5rem, -5vw, -2rem); transition: transform 900ms var(--sale); }
+  .dato--casa { background: var(--amarillo); }
+  .dato--lugar { background-color: var(--horno); color: #ffeeda; background-image: url('../assets/fondos/patron-claro.svg'); background-size: 18rem; }
+  .dato--lugar .grande-d { color: #fff; }
+  @media (hover: hover) {
+    .comanda:hover { transform: rotate(calc(var(--giro) * -1)); }
+    .dato--precio:hover img { transform: rotate(18deg) scale(1.04); }
+  }
+  @media (prefers-reduced-motion: reduce) { .comanda, .dato--precio img { transition: none; } }
+
+  @media (max-width: 64rem) {
+    .hero { display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .plato-h { width: min(100% + 1.5rem, 44rem); max-width: none; margin: 0.6rem -0.75rem 0; }
+    .lugar { order: -1; align-self: center; }
+    .grande { order: -2; }
+    .hero .entrada { margin: 1.6rem 0 1.2rem; }
+    .acciones { align-self: center; margin: 0; }
+    .desde .precio { display: inline; font-size: 1.5rem; }
+    .acciones .botones { flex-direction: row; justify-content: center; max-width: none; }
+  }
+  @media (max-width: 52rem) {
+    .carta { grid-template-columns: minmax(0, 1fr); }
+    .riel { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .riel .comanda + .comanda { margin-top: -0.2rem; }
+    .dato, .dato--precio, .dato--lugar { grid-column: 1 / -1; }
+  }
+  @media (max-width: 40rem) {
+    .hero .botones { display: none; }
+    .grande { white-space: normal; font-size: 22vw; line-height: 0.84; }
+    .lugar { font-size: 2.3rem; margin-top: 0.5rem; }
+    .plato-h { margin-top: 0.4rem; }
+    .hero .datos { margin-top: 0.7rem; }
+    .dato--precio img { position: absolute; right: -3rem; top: 4.4rem; width: 9rem; margin: 0; }
+    .dato--precio .grande-d { margin-block: 2.2rem 3rem; }
+    .dia { margin-top: 1.6rem !important; }
+    .promo { grid-template-columns: auto 1fr; padding: 1rem; }
+    .promo p { font-size: 1.0625rem; line-height: 1.4; }
+    .promo h2 { font-size: 1.5rem; }
+    .compra { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; }
+  }
+</style>

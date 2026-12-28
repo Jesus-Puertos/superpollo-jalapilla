@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import Preguntas from '../components/Preguntas.astro';
+import { preguntas } from '../data/negocio';
+import { faq } from '../data/schema';
+const temas = ['Precios', 'Pedidos', 'El local'] as const;
+---
+<Base nombre="Preguntas frecuentes" schema={[faq()]} titulo="Preguntas frecuentes | Rosticería Súper Pollo, Jalapilla"
+  descripcion="Precios, servicio a domicilio, horario y ubicación de Rosticería Súper Pollo en Jalapilla, Veracruz, respondidos en una sola página.">
+  <div class="portadilla rojo toldo"><div class="contenido">
+    <h1>Preguntas frecuentes</h1>
+    <p class="entrada">Precios, pedidos y cómo llegar. Si falta algo, llámanos al 272 210 4747.</p>
+  </div></div>
+  <div class="contenido temas">
+    {temas.map((t) => <section><h2>{t}</h2><Preguntas lista={preguntas.filter((q) => q.tema === t)} /></section>)}
+  </div>
+</Base>
+<style>
+  .temas { padding-bottom: var(--aire); display: grid; gap: 3.5rem; }
+  section { display: grid; grid-template-columns: 1fr 2fr; gap: 1rem clamp(2rem, 6vw, 6rem); }
+  h2 { font-size: 2.4rem; color: var(--rojo); padding-top: 1.2rem; }
+  @media (max-width: 52rem) { section { grid-template-columns: 1fr; } }
+</style>

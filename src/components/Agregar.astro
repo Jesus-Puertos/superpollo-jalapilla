@@ -1,0 +1,9 @@
+---
+interface Props { id: string; nombre: string }
+const { id, nombre } = Astro.props;
+---
+<div class="agregar" data-agregar={id} role="group" aria-label={nombre}>
+  <button class="menos" type="button" data-d="-1" aria-label={`Quitar ${nombre}`}>−</button>
+  <output>0</output>
+  <button class="mas" type="button" data-d="1" aria-label={`Agregar ${nombre}`}><span class="palabra">Agregar</span><span class="signo">+</span></button>
+</div>

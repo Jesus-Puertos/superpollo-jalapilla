@@ -1,0 +1,40 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Preguntas from '../components/Preguntas.astro';
+import { foto } from '../data/fotos';
+import Agregar from '../components/Agregar.astro';
+import { negocio as n, platillos, waLink } from '../data/negocio';
+const costillas = platillos.find((p) => p.id === 'costillas')!;
+const lista = [
+  { p: '¿Con qué vienen las costillas?', r: 'Con arroz, salsa, nopal asado, chile toreado y cebolla asada.' },
+  { p: '¿Cuánto cuestan?', r: `El precio se confirma al pedir, por WhatsApp o al ${n.telefono}.` },
+  { p: '¿Dónde las venden?', r: 'En Rosticería Súper Pollo, San José 79, Jalapilla, municipio de Rafael Delgado, Veracruz.' },
+];
+---
+<Base nombre="Costillas a la leña" titulo="Costillas a la leña en Jalapilla | Rosticería Súper Pollo"
+  descripcion="Costillas a la leña con arroz, salsa, nopal asado, chile toreado y cebolla asada en Jalapilla, Rafael Delgado, Veracruz. Pide al 272 210 4747.">
+  <div class="rojo toldo"><div class="contenido plato-c">
+    <div>
+      <h1>Costillas a la leña</h1>
+      <p class="entrada">Costilla jugosa, dorada a la leña y servida con cinco acompañamientos.</p>
+      <ul>{costillas.incluye.map((i) => <li>{i}</li>)}</ul>
+      <div class="botones">
+        <Agregar id="costillas" nombre="Costillas a la leña" />
+        <a class="boton boton--claro" href={waLink('Hola, quiero costillas a la leña. ¿Qué precio tienen?')} rel="noopener">Preguntar precio por WhatsApp</a>
+      </div>
+    </div>
+    <Image src={foto('costillas')!} alt="Costillas a la leña con arroz, salsa en cazuela, nopal asado, chiles y cebolla" widths={[480, 800, 1254]} sizes="(max-width: 52rem) 92vw, 36rem" loading="eager" fetchpriority="high" />
+  </div></div>
+  <section class="contenido dudas"><h2>Para pedirlas</h2><Preguntas lista={lista} /></section>
+</Base>
+<style>
+  .plato-c { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(2rem, 6vw, 5rem); align-items: center; padding-block: clamp(2rem, 5vw, 4.5rem); }
+  .plato-c img { background: #fff; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; padding: 0.6rem; border-radius: var(--r-foto); }
+  .entrada { margin-top: 1.25rem; }
+  ul { margin: 1.5rem 0 2rem; columns: 2; max-width: 26rem; font-weight: 600; }
+  li { padding-block: 0.25rem; }
+  .botones { align-items: center; }
+  .dudas { display: grid; grid-template-columns: 1fr 1.6fr; gap: 1.8rem clamp(2.5rem, 6vw, 6rem); padding-block: calc(var(--aire) + 1rem) var(--aire); }
+  @media (max-width: 52rem) { .plato-c, .dudas { grid-template-columns: 1fr; } .plato-c img { order: -1; } }
+</style>

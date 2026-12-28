@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import Agregar from '../components/Agregar.astro';
+import { paquetes } from '../data/negocio';
+import { carta } from '../data/schema';
+const filas: [string, string[]][] = [
+  ['Pollo grande', ['Sí', 'Sí', 'Sí', 'Sí']],
+  ['Tortillas', ['1 kilo', 'Sí', 'Sí', '1 kilo']],
+  ['Refresco de 1.5 L', ['Sí', 'No', 'Sí, Pepsi', 'No']],
+  ['Papas', ['No', 'Doradas', '1 bolsa', '1 bolsa']],
+  ['Guarnición', ['No', 'Arroz y ensalada de col', 'No', 'Codito o espagueti']],
+  ['Salsa o chiles', ['No', 'Salsa', 'Salsa', 'Chiles toreados']],
+];
+---
+<Base nombre="Paquetes" schema={[carta(Astro.site!)]} titulo="Paquetes de pollo desde $200 | Rosticería Súper Pollo"
+  descripcion="Compara los paquetes de Rosticería Súper Pollo en Jalapilla: pollo grande con refresco y tortillas por $200, o con papas, pasta y chiles toreados por $230.">
+  <div class="portadilla rojo toldo"><div class="contenido">
+    <h1>Paquetes desde $200</h1>
+    <p class="entrada">Hay cuatro paquetes y todos llevan un pollo grande. Los de $200 traen refresco o guarniciones; los de $230 agregan bolsa de papas.</p>
+  </div></div>
+  <div class="contenido hoja">
+    <div class="rueda" tabindex="0" role="region" aria-label="Tabla comparativa de paquetes">
+      <table>
+        <thead><tr><td></td>{paquetes.map((p) => <th scope="col" id={p.id}>{p.nombre}<span class="precio">${p.precio}</span><Agregar id={p.id} nombre={p.nombre} /></th>)}</tr></thead>
+        <tbody>{filas.map(([f, c]) => <tr><th scope="row">{f}</th>{c.map((v) => <td class:list={[{ gris: v === 'No' }]}>{v}</td>)}</tr>)}</tbody>
+      </table>
+    </div>
+    <h2>Cuál te conviene</h2>
+    <dl>{paquetes.map((p) => <div><dt>{p.nombre}, ${p.precio}</dt><dd class="gris">{p.descripcion}</dd></div>)}</dl>
+    <a class="boton" href="/pedir/">Revisar mi pedido</a>
+  </div>
+</Base>
+<style>
+  .hoja { padding-bottom: var(--aire); }
+  .rueda { overflow-x: auto; }
+  table { border-collapse: collapse; table-layout: fixed; width: 100%; min-width: 50rem; text-align: left; }
+  th, td { padding: 1rem 1.2rem 1rem 0; border-bottom: 1px solid var(--linea); vertical-align: top; }
+  thead th { font-size: 1.2rem; padding-bottom: 1.6rem; }
+  thead .precio { display: block; font-size: 2.4rem; line-height: 1.2; letter-spacing: -0.02em; margin-bottom: 0.7rem; }
+  tbody th { font-weight: 500; color: var(--gris); }
+  h2 { margin-top: var(--aire); }
+  dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem clamp(2rem, 6vw, 6rem); margin: 1.8rem 0 2.4rem; }
+  dt { font-weight: 600; font-size: 1.2rem; }
+  @media (max-width: 40rem) { dl { grid-template-columns: 1fr; } tbody th { min-width: 7rem; } }
+</style>

@@ -1,0 +1,31 @@
+---
+import { Image } from 'astro:assets';
+import Agregar from './Agregar.astro';
+import { foto } from '../data/fotos';
+import { enLinea, type Producto } from '../data/negocio';
+interface Props { p: Producto; alt?: string; nivel?: 'h2' | 'h3' }
+const { p, alt = '', nivel: H = 'h3' } = Astro.props;
+const img = foto(p.id);
+---
+<li class="producto" id={p.id}>
+  {img && <Image src={img} alt={alt} width={150} height={150} densities={[1, 2]} fit="cover" />}
+  <div class="txt">
+    <H>{p.nombre}</H>
+    <p class="gris">{p.incluye.length ? `${enLinea(p.incluye)}.` : p.descripcion}</p>
+    <div class="pie-p">
+      <span class="precio">{p.precio ? `$${p.precio}` : 'Precio al pedir'}</span>
+      <Agregar id={p.id} nombre={p.nombre} />
+    </div>
+  </div>
+</li>
+<style>
+  .producto { display: flex; gap: 1.25rem; padding: 1rem; background: #fff; border-radius: var(--r-foto); }
+  .producto + .producto { margin-top: 1rem; }
+  .txt:first-child { padding: 0.4rem 0.5rem; }
+  img { flex: none; align-self: flex-start; height: auto; width: clamp(6.5rem, 12vw, 9.4rem); aspect-ratio: 1; object-fit: cover; border-radius: calc(var(--r-foto) - 1rem); }
+  .txt { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .txt > p { margin-top: 0.25rem; line-height: 1.4; }
+  .pie-p { margin-top: auto; padding-top: 0.8rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .precio { font-size: 1.6rem; line-height: 1.1; }
+  :is(h2, h3) { font: 800 1.55rem/1.1 var(--titulo); }
+</style>

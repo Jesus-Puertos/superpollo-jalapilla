@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import { negocio as n, direccion } from '../data/negocio';
+const mapa = `https://www.google.com/maps?q=${n.lat},${n.lng}&z=17&hl=es&output=embed`;
+---
+<Base nombre="Ubicación" titulo="Ubicación y horario | Rosticería Súper Pollo en Jalapilla"
+  descripcion="Rosticería Súper Pollo está en San José 79, Jalapilla, 94410 Rafael Delgado, Veracruz, entre Ángel Montero y Reforma. Abierto diario de 8 a. m. a 10 p. m.">
+  <div class="portadilla rojo toldo"><div class="contenido">
+    <h1>San José 79, Jalapilla</h1>
+    <p class="entrada">Estamos sobre la {n.referencia}, en el municipio de Rafael Delgado, Veracruz.</p>
+    <div class="botones"><a class="boton" href={n.maps} rel="noopener">Cómo llegar con Google Maps</a><a class="boton boton--claro" href={`tel:${n.telefonoE164}`}>Llamar al {n.telefono}</a></div>
+  </div></div>
+  <section>
+    <div class="contenido sitio">
+      <iframe src={mapa} title="Mapa de Google con la ubicación de Rosticería Súper Pollo" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <div>
+        <h2>Horario</h2>
+        <p class="abierto" data-abierto hidden></p>
+        <table><tbody>{['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'].map((d) => <tr><th scope="row">{d}</th><td>8:00 a. m. a 10:00 p. m.</td></tr>)}</tbody></table>
+        <p>En días festivos puede cambiar. Llama antes de venir.</p>
+        <h2>Dirección</h2>
+        <p>{direccion}, México</p>
+        <p>Código de Google Maps: {n.plusCode}</p>
+        <p>Puedes comer aquí o pedir para llevar.</p>
+      </div>
+    </div>
+  </section>
+</Base>
+<script>
+  // Hora del local (America/Mexico_City), sin importar dónde esté quien visita.
+  const el = document.querySelector<HTMLElement>('[data-abierto]');
+  if (el) {
+    const h = Number(new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: 'America/Mexico_City' }).format(new Date()));
+    el.textContent = h >= 8 && h < 22 ? 'Abierto en este momento, cerramos a las 10 p. m.' : 'Cerrado en este momento, abrimos a las 8 a. m.';
+    el.hidden = false;
+  }
+</script>
+<style>
+  .sitio { display: grid; grid-template-columns: 1.35fr 1fr; gap: clamp(2rem, 6vw, 5rem); padding-bottom: var(--aire); }
+  iframe { width: 100%; height: 100%; min-height: 26rem; border: 0; border-radius: var(--r-foto); background: var(--plato); }
+  h2 { font-size: 2.1rem; margin-bottom: 0.6rem; }
+  h2:not(:first-child) { margin-top: 2.4rem; }
+  p + p { margin-top: 0.4rem; }
+  .abierto { font-weight: 600; color: var(--rojo); }
+  table { width: 100%; border-collapse: collapse; margin-block: 0.8rem 1rem; }
+  th, td { text-align: left; font-weight: 400; padding: 0.5rem 0; border-top: 1px solid var(--linea); font-variant-numeric: tabular-nums; }
+  @media (max-width: 52rem) { .sitio { grid-template-columns: 1fr; } }
+</style>

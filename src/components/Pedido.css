@@ -1,0 +1,147 @@
+.pedido { scroll-margin-top: 8.5rem; }
+.pedido fieldset { border: 0; min-width: 0; }
+
+/* Camino: la pierna avanza de paso en paso */
+.ruta { position: relative; overflow-x: clip; max-width: 46rem; margin: 0 auto clamp(1.4rem, 3vw, 2rem); padding-top: 0.6rem; }
+.ruta__via { position: absolute; left: 12.5%; right: 12.5%; top: 1.35rem; height: 0.5rem; border-radius: 9rem; background: var(--linea); }
+.ruta__lleno { position: absolute; inset: 0; border-radius: inherit; background: var(--rojo); transform-origin: left; transform: scaleX(var(--avance)); transition: transform 600ms var(--sale); }
+.ruta__pierna { position: absolute; z-index: 2; inset: 0; pointer-events: none; transform: translateX(calc(var(--avance) * 100%)); transition: transform 600ms var(--sale); }
+.ruta__pierna > span { position: absolute; left: -1.6rem; top: -1.35rem; width: 3.2rem; height: 3.2rem; padding: 0.35rem; border-radius: 50%; background: var(--amarillo); box-shadow: 0 0 0 4px var(--crema); }
+.ruta ol { display: grid; grid-template-columns: repeat(4, 1fr); }
+.ruta button { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; padding: 0; border: 0; background: none; font-weight: 600; line-height: 1.3; color: var(--gris); cursor: pointer; }
+.ruta button:disabled { cursor: default; }
+.ruta button:not(:disabled) { color: var(--tinta); }
+.ruta button[aria-current] { color: var(--rojo); font-weight: 700; }
+/* Parada: aro vacío si falta, palomita si ya está */
+.parada { position: relative; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: #fff; border: 3px solid var(--linea); transition: transform 200ms var(--sale), background-color 200ms; }
+.parada--lista { background: var(--rojo); border-color: var(--rojo); box-shadow: 0 0 0 4px var(--crema); }
+.parada svg { width: 1.3rem; fill: none; stroke: #fff; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.paso h2 { text-align: center; font-size: clamp(2.3rem, 5vw, 3.8rem); margin-bottom: clamp(1.6rem, 3vw, 2.4rem); outline: none; }
+
+/* 1. Comida */
+.grupo + .grupo { margin-top: 2.5rem; }
+.grupo h3 { font: 800 1.7rem/1 var(--titulo); margin-bottom: 1rem; }
+.platos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(0.75rem, 1.6vw, 1.25rem); }
+.plato { position: relative; display: flex; flex-direction: column; background: #fff; border-radius: var(--r-foto); padding: 0.75rem; box-shadow: 0 0 0 0 var(--rojo); transition: box-shadow 200ms, transform 250ms var(--sale); }
+.plato--si { box-shadow: 0 0 0 3px var(--rojo); }
+.plato__foto { position: relative; }
+.plato__foto img { width: 100%; border-radius: 1rem; }
+.plato__n { position: absolute; right: 0.5rem; top: 0.5rem; min-width: 2.2rem; height: 2.2rem; padding-inline: 0.5rem; display: grid; place-items: center; border-radius: 9rem; background: var(--rojo); color: #fff; font: 800 1.25rem/1 var(--titulo); }
+.plato > strong { font: 800 1.4rem/1.1 var(--titulo); margin: 0.9rem 0.25rem 0.3rem; }
+.plato > p { margin-inline: 0.25rem; font-size: 0.975rem; line-height: 1.4; color: var(--gris); }
+.plato__pie { margin: auto 0 0; padding: 0.9rem 0 0 0.25rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 3.65rem; }
+.plato__pie .precio { font-size: 1.6rem; line-height: 1; }
+.plato__luego { font-weight: 600; line-height: 1.2; }
+.canti { display: flex; align-items: center; }
+.canti button { width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; font-size: 1.4rem; line-height: 1; cursor: pointer; transition: transform 150ms var(--sale), background-color 150ms; }
+.canti button:active { transform: scale(0.9); }
+.canti__mas { background: var(--rojo); color: #fff; }
+.canti__mas--todo::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-foto); }
+.canti__menos { background: var(--linea); }
+.canti output { min-width: 2rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.vuela { position: fixed; z-index: 30; object-fit: cover; pointer-events: none; max-width: none; }
+
+/* 2 y 3. Formulario */
+.hoja, .ticket { max-width: 40rem; margin-inline: auto; background: #fff; border-radius: var(--r-foto); padding: clamp(1.4rem, 4vw, 2.6rem); }
+.gusto { margin-bottom: 1.8rem; }
+.gusto legend, .campo label { padding: 0; margin-bottom: 0.6rem; font-weight: 700; font-size: 1.15rem; }
+.campo label { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.campo small { font-size: 0.95rem; font-weight: 500; color: var(--gris); }
+.gusto > div { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.gusto label { position: relative; cursor: pointer; }
+.gusto input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.gusto span { display: grid; place-items: center; min-height: 4rem; padding: 0.6rem; text-align: center; font-weight: 700; line-height: 1.2; border-radius: 1rem; background: var(--plato); box-shadow: inset 0 0 0 2px transparent; transition: background-color 200ms, box-shadow 200ms, transform 250ms var(--sale); }
+.gusto input:checked + span { background: var(--amarillo); box-shadow: inset 0 0 0 3px var(--tinta); }
+.gusto label:active span { transform: scale(0.97); }
+.gusto input:focus-visible + span { outline: 3px solid var(--tinta); outline-offset: 3px; }
+.gusto small { font-size: 0.95rem; font-weight: 500; color: var(--gris); display: block; }
+.gusto--salsas > div { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.gusto--salsas span { gap: 0.6rem; padding-block: 1rem; }
+/* Cazuelita con cada salsa */
+.salsa { width: 3.6rem; height: 3.6rem; border-radius: 50%; border: 0.4rem solid #9a4a22; background: var(--s); box-shadow: inset 0 0.25rem 0.4rem rgb(40 10 0 / 0.35); transition: transform 350ms var(--sale); }
+.gusto input:checked + span .salsa { transform: scale(1.12) rotate(14deg); }
+.salsa--cacahuate { --s: radial-gradient(circle at 35% 40%, #e9b872 0 9%, transparent 10%), radial-gradient(circle at 64% 60%, #e9b872 0 8%, transparent 9%), #b9712c; }
+.salsa--verde { --s: radial-gradient(circle at 38% 35%, #d5e08a 0 6%, transparent 7%), radial-gradient(circle at 60% 62%, #3f6b1c 0 8%, transparent 9%), #7da52f; }
+.salsa--macha { --s: radial-gradient(circle at 36% 42%, #e8a13a 0 7%, transparent 8%), radial-gradient(circle at 62% 38%, #e8a13a 0 5%, transparent 6%), radial-gradient(circle at 56% 66%, #2b0703 0 9%, transparent 10%), #7d1a0b; }
+.campo + .campo { margin-top: 1.6rem; }
+.campo input, .campo textarea { display: block; width: 100%; min-height: 3.75rem; padding: 0.95rem 1.15rem; font-size: 1.125rem; line-height: 1.5; background: var(--plato); border: 2px solid #96866c; border-radius: 1rem; resize: vertical; caret-color: var(--rojo); transition: background-color 180ms, border-color 180ms, box-shadow 180ms; }
+.campo input:focus, .campo textarea:focus { outline: none; background: #fff; border-color: var(--rojo); box-shadow: 0 0 0 5px rgb(254 208 2 / 0.6); }
+.campo [aria-invalid='true'] { border-color: var(--rojo); }
+.campo ::placeholder { color: #75695b; opacity: 1; }
+.ayuda a { white-space: nowrap; }
+.ayuda { margin-top: 0.6rem; color: var(--gris); line-height: 1.45; }
+.pedido .error { margin-top: 0.6rem; color: var(--rojo-hondo); font-weight: 700; }
+
+/* 4. Ticket */
+.ticket { position: relative; overflow-x: clip; border-radius: var(--r-foto) var(--r-foto) 0 0; margin-bottom: 1.5rem; }
+.ticket::after { content: ''; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: 0.9rem; background: conic-gradient(from -45deg at 50% 100%, #fff 90deg, transparent 0) center top / 1.8rem 0.9rem repeat-x; transform: none; }
+.ticket li { display: grid; grid-template-columns: 3.5rem 1fr auto; gap: 1rem; align-items: center; padding-block: 0.6rem; }
+.ticket li img { border-radius: 0.75rem; }
+.ticket li strong { display: block; line-height: 1.25; }
+.ticket em { font-style: normal; color: var(--gris); }
+.ticket b { font-variant-numeric: tabular-nums; }
+.cambiar { min-height: 2.75rem; padding: 0; border: 0; background: none; font-weight: 600; color: var(--rojo); text-decoration: underline; text-underline-offset: 0.25em; cursor: pointer; }
+.ticket dl { border-top: 2px dashed var(--linea); margin-top: 0.8rem; padding-top: 1.2rem; }
+.ticket dl div + div { margin-top: 0.9rem; }
+.ticket dt { color: var(--gris); }
+.ticket dd { font-weight: 600; overflow-wrap: anywhere; }
+.ticket__total { display: flex; justify-content: space-between; align-items: center; border-top: 2px dashed var(--linea); margin-top: 0.8rem; padding-top: 1rem; font-weight: 700; font-size: 1.15rem; }
+.ticket .boton { display: flex; justify-content: center; width: 100%; min-height: 3.75rem; margin-top: 1.4rem; font-size: 1.2rem; }
+.aviso { margin-top: 1rem; padding: 0.9rem 1.1rem; border-radius: 1rem; background: var(--crema); line-height: 1.45; }
+.pedido .counter { position: relative; overflow-x: clip; font-family: var(--titulo); }
+
+/* Charola: sigue a la vista mientras eliges */
+.charola { position: sticky; bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 5; max-width: 46rem; margin: 2rem auto 0; display: flex; align-items: center; gap: 0.9rem; padding: 0.75rem 0.75rem 0.75rem 1.1rem; background: #fff; border-radius: 1.75rem; box-shadow: 0 0.6rem 2rem rgb(70 30 0 / 0.22); }
+.charola__fotos { display: flex; flex: none; }
+.charola__fotos img, .charola__vacia { width: 3rem; height: 3rem; border-radius: 50%; border: 3px solid #fff; }
+.charola__fotos img + img { margin-left: -1.3rem; }
+.charola__vacia { padding: 0.4rem; background: var(--linea); }
+.charola__total { margin-right: auto; line-height: 1.1; font-weight: 600; }
+.charola__total > span:first-child { display: block; font-size: 0.95rem; color: var(--gris); }
+.pedido .charola__error { position: absolute; left: 50%; bottom: calc(100% + 0.6rem); translate: -50% 0; width: max-content; max-width: 100%; padding: 0.7rem 1.2rem; border-radius: 1rem; background: var(--tinta); color: #fff; font-weight: 600; }
+.local { text-align: center; margin-top: 2rem; color: var(--gris); }
+
+@media (hover: hover) {
+  .canti__mas:hover { background: var(--rojo-hondo); }
+  .ruta button:not(:disabled):hover { color: var(--rojo); }
+  .ruta button:not(:disabled):hover .parada { background: var(--rojo-hondo); transform: scale(1.12); }
+  .plato:hover { transform: translateY(-4px); }
+  .gusto label:hover span { background: #ffe88a; }
+}
+@media (max-width: 60rem) { .platos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 34rem) {
+  .ruta button { font-size: 0.95rem; }
+  .plato { padding: 0.5rem; border-radius: 1.4rem; }
+  .plato > strong { font-size: 1.2rem; }
+  .plato > p { font-size: 0.95rem; line-height: 1.35; }
+  .plato__pie .precio { font-size: 1.35rem; }
+  .plato__luego { font-size: 0.95rem; }
+  .canti output { min-width: 1.35rem; }
+  .plato--si .plato__pie { flex-wrap: wrap; }
+  .charola { gap: 0.6rem; padding: 0.6rem; margin-inline: -0.4rem; }
+  .charola .boton { padding-inline: 1.05rem; }
+  .charola:has(.boton--claro) .charola__fotos { display: none; }
+  .charola:has(.boton--claro) .charola__total { padding-left: 0.6rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .paso { animation: entra 420ms var(--sale) both; }
+  .paso--atras { animation-name: regresa; }
+  .plato { animation: sube 480ms var(--sale) backwards; animation-delay: calc(var(--i) * 55ms); }
+  .plato__n, .charola__fotos img { animation: brinca 320ms var(--sale); }
+  .ruta__pierna > span { animation: rueda 600ms var(--sale); }
+  .ticket { animation: imprime 620ms var(--sale) both; }
+  .charola__error, .pedido .error { animation: niega 320ms ease-out; }
+  .parada svg { stroke-dasharray: 24; animation: palomita 380ms 180ms var(--sale) backwards; }
+  @keyframes palomita { from { stroke-dashoffset: 24; } }
+  @keyframes entra { from { opacity: 0; transform: translateX(3rem); } }
+  @keyframes regresa { from { opacity: 0; transform: translateX(-3rem); } }
+  @keyframes sube { from { opacity: 0; transform: translateY(1.5rem); } }
+  @keyframes brinca { from { transform: scale(0.4); } 60% { transform: scale(1.15); } }
+  @keyframes rueda { from { transform: rotate(-200deg); } }
+  @keyframes imprime { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 -1rem 0); } }
+  @keyframes niega { 25% { margin-left: -0.5rem; } 60% { margin-left: 0.4rem; } }
+}
+@media (prefers-reduced-motion: reduce) { .ruta__lleno, .ruta__pierna { transition: none; } }

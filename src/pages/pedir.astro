@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import Pedido from '../components/Pedido.tsx';
+import { getImage } from 'astro:assets';
+import { foto } from '../data/fotos';
+import { enLinea, negocio as n, paquetes, platillos, salsas } from '../data/negocio';
+const base = [
+  ...paquetes.map((p) => ({ id: p.id, nombre: p.nombre, precio: p.precio, detalle: enLinea(p.incluye), grupo: 'Paquetes' })),
+  ...platillos.map((p) => ({ id: p.id, nombre: p.nombre, precio: p.precio, detalle: p.incluye.length ? `Con ${p.incluye.join(', ').toLowerCase()}` : p.descripcion, grupo: 'Del asador' })),
+];
+const opciones = await Promise.all(base.map(async (o) => ({ ...o, img: (await getImage({ src: foto(o.id)!, width: 440, height: 440, fit: 'cover', format: 'webp' })).src })));
+---
+<Base nombre="Pedir" titulo="Pollo a domicilio en Jalapilla | Pedir a Súper Pollo"
+  descripcion="Pide pollo rostizado a domicilio en Jalapilla, Veracruz. Elige tu comida, escribe tu dirección y envía el pedido por WhatsApp, de 8 a. m. a 10 p. m.">
+  <div class="portadilla rojo toldo corta"><div class="contenido">
+    <h1>Pide a domicilio</h1>
+    <p class="entrada">Cuatro pasos y lo envías por WhatsApp. Llevamos pedidos todos los días de 8:00&nbsp;a.&nbsp;m. a 10:00&nbsp;p.&nbsp;m.</p>
+  </div></div>
+  <section class="crema tras-toldo pega"><div class="contenido">
+    <Pedido client:load opciones={opciones} salsas={salsas} whatsapp={n.whatsapp} telefono={n.telefono} telefonoE164={n.telefonoE164} local={`${n.calle}, ${n.colonia}`} />
+    <noscript><p>Para pedir, llama o escribe al {n.telefono}.</p></noscript>
+  </div></section>
+</Base>
+<style>
+  .corta { padding-block: clamp(2rem, 3vw, 2.6rem) clamp(1.4rem, 2vw, 1.8rem); }
+  .corta h1 { font-size: clamp(2.7rem, 5vw, 4.2rem); }
+  .corta .entrada { margin-top: 0.7rem; }
+  .pega { overflow-x: clip; }
+  .pega.tras-toldo { padding-top: clamp(3.2rem, 4.5vw, 4rem); }
+</style>

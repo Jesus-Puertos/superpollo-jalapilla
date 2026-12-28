@@ -1,0 +1,204 @@
+---
+import '../styles/global.css';
+import { Image } from 'astro:assets';
+import logo from '../assets/logo-super-pollo.webp';
+import letra from '@fontsource/sansita/files/sansita-latin-800-normal.woff2?url';
+import { negocio as n, paquetes, platillos, waLink } from '../data/negocio';
+import { restaurante, sitio, migas } from '../data/schema';
+
+interface Props { titulo: string; descripcion: string; nombre?: string; schema?: object[]; noindex?: boolean }
+const { titulo, descripcion, nombre, schema = [], noindex = false } = Astro.props;
+const site = Astro.site!;
+const ruta = Astro.url.pathname;
+const canonica = new URL(ruta, site).href;
+const og = new URL('/og-super-pollo.jpg', site).href;
+const grafo = { '@context': 'https://schema.org', '@graph': [restaurante(site), sitio(site), ...(nombre ? [migas(site, nombre, ruta)] : []), ...schema] };
+const nav = [
+  ['/', 'Inicio'],
+  ['/menu/', 'Menú'],
+  ['/paquetes/', 'Paquetes'],
+  ['/costillas-a-la-lena/', 'Costillas'],
+  ['/ubicacion/', 'Ubicación'],
+  ['/preguntas-frecuentes/', 'Preguntas'],
+] as const;
+const precios = Object.fromEntries([...paquetes, ...platillos].map((p) => [p.id, p.precio]));
+const enPedir = ruta.startsWith('/pedir');
+---
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
+    {!noindex && <link rel="canonical" href={canonica} />}
+    <meta name="theme-color" content="#FFFFFF" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href={letra} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={n.nombre} />
+    <meta property="og:locale" content="es_MX" />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={canonica} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Logotipo de Rosticería Súper Pollo junto a un pollo rostizado con papas, salsa y tortillas" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(grafo).replace(/</g, '\\u003c')} />
+  </head>
+  <body>
+    <a class="salto" href="#principal">Ir al contenido</a>
+    <header class="cabeza">
+      <div class="contenido">
+        <a class="marca" href="/" aria-label="Rosticería Súper Pollo, inicio">
+          <Image src={logo} alt="" width={150} densities={[1, 2]} loading="eager" />
+        </a>
+        <nav aria-label="Principal" class="ancha">
+          <ul>{nav.map(([h, t]) => <li><a href={h} aria-current={ruta === h ? 'page' : undefined}>{t}</a></li>)}</ul>
+        </nav>
+        <a class="tel" href={`tel:${n.telefonoE164}`}>{n.telefono}</a>
+        <a class="boton ir" href="/pedir/">Pedido<span data-cuenta hidden></span></a>
+        <button class="abre" type="button" popovertarget="menu-movil">Menú</button>
+      </div>
+      <div id="menu-movil" popover>
+        <nav aria-label="Menú del sitio">
+          <button type="button" popovertarget="menu-movil" popovertargetaction="hide">Cerrar</button>
+          <ul>{[...nav, ['/pedir/', 'Pedir']].map(([h, t]) => <li><a href={h} aria-current={ruta === h ? 'page' : undefined}>{t}</a></li>)}</ul>
+          <p><a href={`tel:${n.telefonoE164}`}>Llamar al {n.telefono}</a></p>
+        </nav>
+      </div>
+    </header>
+
+    <main id="principal"><slot /></main>
+
+    <footer>
+      <div class="contenido">
+        <div class="llamado">
+          <h2>¿Ya se te antojó?</h2>
+          <div class="botones">
+            <a class="boton" href="/pedir/">Armar pedido</a>
+            <a class="boton boton--claro" href={waLink('Hola, quiero hacer un pedido.')} rel="noopener">Escribir por WhatsApp</a>
+          </div>
+        </div>
+        <div class="pie">
+          <address>
+            <h3>Visítanos</h3>
+            <p>{n.calle}, {n.colonia}<br />{n.cp} {n.municipio}, {n.estado}</p>
+            <p>{n.referencia}</p>
+            <p><a href={n.maps} rel="noopener">Cómo llegar</a></p>
+          </address>
+          <div>
+            <h3>Horario</h3>
+            <p>Lunes a domingo<br />8:00 a. m. a 10:00 p. m.</p>
+          </div>
+          <div>
+            <h3>Contacto</h3>
+            <p><a class="numero" href={`tel:${n.telefonoE164}`}>{n.telefono}</a></p>
+            <p><a href={n.facebook} rel="noopener">Facebook</a></p>
+          </div>
+          <nav aria-label="Pie de página">
+            <h3>El sitio</h3>
+            <ul>{[...nav, ['/aviso-de-privacidad/', 'Aviso de privacidad']].map(([h, t]) => <li><a href={h}>{t}</a></li>)}</ul>
+          </nav>
+        </div>
+      </div>
+      <p class="firma" aria-hidden="true">Súper Pollo</p>
+    </footer>
+
+    {!enPedir && (
+      <div class="barra" data-barra>
+        <a class="boton boton--claro" href={`tel:${n.telefonoE164}`}>Llamar</a>
+        <a class="boton" href="/pedir/" data-barra-texto>Armar pedido</a>
+      </div>
+    )}
+    <script is:inline type="application/json" id="precios" set:html={JSON.stringify(precios)} />
+    <script>
+      import { leer, sumar, type Cantidades } from '../scripts/carrito';
+      const precios: Record<string, number | null> = JSON.parse(document.getElementById('precios')!.textContent!);
+      const pinta = (c: Cantidades) => {
+        const ids = Object.keys(c).filter((id) => id in precios);
+        const piezas = ids.reduce((s, id) => s + c[id], 0);
+        const total = ids.reduce((s, id) => s + (precios[id] ?? 0) * c[id], 0);
+        document.querySelectorAll<HTMLElement>('[data-agregar]').forEach((el) => {
+          const q = c[el.dataset.agregar!] ?? 0;
+          el.classList.toggle('tiene', q > 0);
+          el.querySelector('output')!.textContent = String(q);
+        });
+        const cuenta = document.querySelector<HTMLElement>('[data-cuenta]')!;
+        cuenta.hidden = !piezas;
+        cuenta.textContent = String(piezas);
+        const barra = document.querySelector('[data-barra-texto]');
+        if (barra) barra.textContent = piezas ? `Ver pedido, ${total ? '$' + total.toLocaleString('es-MX') : piezas + (piezas === 1 ? ' producto' : ' productos')}` : 'Armar pedido';
+      };
+      document.addEventListener('click', (e) => {
+        const b = (e.target as Element).closest<HTMLButtonElement>('[data-agregar] button');
+        if (!b) return;
+        const caja = b.closest<HTMLElement>('[data-agregar]')!;
+        sumar(caja.dataset.agregar!, Number(b.dataset.d));
+        if (!caja.classList.contains('tiene')) caja.querySelector<HTMLButtonElement>('.mas')!.focus();
+      });
+      addEventListener('pedido', (e) => pinta((e as CustomEvent<Cantidades>).detail));
+      addEventListener('pageshow', () => pinta(leer()));
+      addEventListener('storage', () => pinta(leer()));
+      pinta(leer());
+    </script>
+  </body>
+</html>
+
+<style>
+  .cabeza { position: sticky; top: 0; z-index: var(--z-cabeza); background: var(--blanco); border-bottom: 1px solid var(--linea); }
+  .cabeza > .contenido { display: flex; align-items: center; gap: 1.75rem; height: 5.25rem; }
+  .marca { flex: none; }
+  .marca { align-self: flex-start; margin-top: 0.4rem; }
+  .marca img { width: 8.6rem; }
+  .ancha { margin-inline: auto; }
+  .ancha ul { display: flex; gap: clamp(1rem, 2.2vw, 2.1rem); }
+  .ancha a { display: block; padding: 0.7rem 0; text-decoration: none; font-weight: 600; }
+  .ancha a:hover, .ancha a[aria-current] { color: var(--rojo); }
+  .tel { text-decoration: none; font-weight: 700; white-space: nowrap; padding: 0.7rem 0; }
+  .ir { min-height: 2.75rem; padding: 0.4rem 1.3rem; gap: 0.5rem; }
+  .ir span { min-width: 1.5rem; padding: 0 0.35rem; line-height: 1.5rem; border-radius: 99rem; background: #fff; color: var(--rojo); font-size: 0.95rem; }
+  .ir span[hidden] { display: none; }
+  .abre { display: none; }
+  .abre, #menu-movil button { min-height: 2.75rem; padding: 0 1.2rem; border: 0; border-radius: 99rem; background: var(--plato); font-weight: 600; cursor: pointer; }
+  #menu-movil { position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; border: 0; margin: 0; padding: 1.25rem var(--margen); background: var(--blanco); color: var(--tinta); }
+  #menu-movil button { float: right; }
+  #menu-movil ul { clear: both; padding-top: 1.5rem; }
+  #menu-movil li a { display: block; padding: 0.85rem 0; font: 800 2.2rem/1.1 var(--titulo); text-decoration: none; border-bottom: 1px solid var(--linea); }
+  #menu-movil a[aria-current] { color: var(--rojo); }
+  #menu-movil p { margin-top: 2rem; }
+
+  footer { --feston: var(--blanco); position: relative; overflow: hidden; color: #ffeeda; background: var(--horno) url('../assets/fondos/patron-claro.svg') center top / 18rem; }
+  footer::before { content: ''; position: absolute; inset: -1px 0 auto; height: 1.25rem; background: radial-gradient(ellipse 50% 90% at 50% 0, var(--feston) 97%, transparent) center top / 2.5rem 1.25rem repeat-x; clip-path: inset(0 0 1.5px); }
+  main:has(> .crema:last-child) + footer { --feston: var(--crema); }
+  main:has(> .rojo:last-child) + footer { --feston: var(--rojo); }
+  .llamado { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.8rem 3rem; padding-block: clamp(5rem, 9vw, 8rem) clamp(2.5rem, 5vw, 4rem); }
+  .llamado h2 { font-size: clamp(2.9rem, 7vw, 6rem); color: var(--amarillo); }
+  .llamado .boton--claro { background: transparent; color: #fff; box-shadow: inset 0 0 0 2px #ffeeda; }
+  footer :focus-visible { outline-color: var(--amarillo); }
+  .pie { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.3fr; gap: 2.5rem clamp(1.5rem, 4vw, 4rem); padding-block: clamp(2rem, 4vw, 3rem); border-top: 2px solid rgb(255 238 218 / 0.22); }
+  .pie h3 { font: 800 1.6rem/1 var(--titulo); color: #fff; margin-bottom: 0.9rem; }
+  .pie address { font-style: normal; }
+  .pie a:hover { color: var(--amarillo); }
+  .numero { font: 800 1.9rem/1.1 var(--titulo); text-decoration: none; color: #fff; white-space: nowrap; }
+  .pie ul { columns: 2; column-gap: 1.5rem; }
+  .pie li { break-inside: avoid; }
+  .pie p + p, .pie li + li { margin-top: 0.45rem; }
+  .firma { font: 800 18.6vw/0.8 var(--titulo); letter-spacing: -0.03em; white-space: nowrap; text-align: center; color: var(--rojo); margin: 1.5rem 0 -0.045em; user-select: none; }
+  .barra { display: none; }
+
+  @media (max-width: 64rem) { .ancha, .tel { display: none; } .abre { display: block; } .ir { margin-left: auto; } .cabeza > .contenido { gap: 0.75rem; } .pie { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 40rem) {
+    .cabeza > .contenido { height: 4.5rem; } .marca img { width: 7rem; }
+    .ir { display: none; } .abre { margin-left: auto; }
+    .pie { grid-template-columns: 1fr; }
+    .firma { padding-bottom: 6.5rem; }
+    .pie a { display: inline-block; padding-block: 0.35rem; }
+    .barra { position: fixed; inset: auto 0 0; z-index: var(--z-barra); display: grid; grid-template-columns: auto 1fr; gap: 0.6rem; padding: 0.7rem var(--margen) calc(0.7rem + env(safe-area-inset-bottom)); background: var(--blanco); border-top: 1px solid var(--linea); }
+  }
+</style>

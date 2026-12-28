@@ -1,0 +1,9 @@
+---
+interface Props { lista: { p: string; r: string }[] }
+const { lista } = Astro.props;
+---
+<div class="qa">{lista.map((q) => <div><h3>{q.p}</h3><p class="gris">{q.r}</p></div>)}</div>
+<style>
+  .qa > div { padding-block: 1.4rem; border-top: 1px solid var(--linea); }
+  p { margin-top: 0.4rem; max-width: 64ch; }
+</style>

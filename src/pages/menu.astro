@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import Producto from '../components/Producto.astro';
+import { paquetes, platillos } from '../data/negocio';
+import { carta } from '../data/schema';
+---
+<Base nombre="Menú" schema={[carta(Astro.site!)]} titulo="Menú y precios | Rosticería Súper Pollo, Jalapilla"
+  descripcion="Menú de Rosticería Súper Pollo: pollo a la parrilla $170, paquetes con pollo grande desde $200, costillas a la leña y alitas rostizadas en Jalapilla, Veracruz.">
+  <div class="portadilla rojo toldo"><div class="contenido">
+    <h1>Menú y precios</h1>
+    <p class="entrada">El pollo rostizado o a la parrilla cuesta $170 y los paquetes con pollo grande van de $200 a $230. Costillas y alitas se cotizan al pedir. Salsas: cacahuate, verde y macha.</p>
+  </div></div>
+  <div class="crema tras-toldo"><div class="contenido carta" id="carta">
+    <section>
+      <h2>Paquetes con pollo grande</h2>
+      <ul>{paquetes.map((p) => <Producto p={p} alt={p.id === 'super-promocion' ? 'Pollo rostizado, refresco de cola y tortillas' : ''} />)}</ul>
+    </section>
+    <section>
+      <h2>Del asador</h2>
+      <ul>{platillos.map((p) => <Producto p={p} alt={p.nombre} />)}</ul>
+      <p class="gris">Precios en pesos mexicanos, tomados de la publicidad del negocio. Se confirman al hacer tu pedido.</p>
+    </section>
+  </div></div>
+</Base>
+<style>
+  .carta { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem clamp(2.5rem, 6vw, 6rem); }
+  ul { margin-top: 1.4rem; }
+  section > p { margin-top: 1.5rem; }
+  @media (max-width: 52rem) { .carta { grid-template-columns: minmax(0, 1fr); } }
+</style>
